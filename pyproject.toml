@@ -1,19 +1,23 @@
 [project]
 name = "mlops-lab-1"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
-authors = [
-    { name = "Lea Matta", email = "lea.matta1@net.usj.edu.lb" }
-]
-requires-python = ">=3.14"
-dependencies = [
-    "pillow>=12.3.0",
-]
-
-[project.scripts]
-mlops-lab-1 = "mlops_lab_1:main"
-
-[build-system]
-requires = ["uv_build>=0.12.10,<0.13.0"]
-build-backend = "uv_build"
+description = "Food-11 MLOps labs"
+requires-python = ">=3.11,<3.14"
+dependencies = ["pillow>=10,<13", "mlflow>=2.22,<3", "torch==2.7.1", "torchvision==0.22.1", "scikit-learn>=1.5,<2", "fastapi>=0.115,<1", "uvicorn>=0.30,<1", "python-multipart>=0.0.18", "numpy>=1.26,<3", "dvc>=3.60,<4"]
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1", "httpx>=0.27,<1"]
+[tool.uv]
+package = false
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+[tool.pytest.ini_options]
+pythonpath = ["."]
+[tool.ruff]
+line-length = 100
+[tool.ruff.lint.isort]
+known-third-party = ["mlflow"]

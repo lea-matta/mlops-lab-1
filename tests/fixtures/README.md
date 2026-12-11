@@ -1,0 +1,1 @@
+bread.jpg is a real Food-11 training image (class ID 0), resized to RGB 128×128 during the isolated DVC demonstration. See GitHub Actions run 48807037394 and commit 1b7a873. The mock-model test verifies API behavior, not actual classifier accuracy.
