@@ -1,0 +1,55 @@
+name: dvc-evidence
+on:
+  push:
+    branches: [mlops-labs-2-5]
+    paths: [.github/workflows/dvc-evidence.yml]
+permissions:
+  contents: read
+jobs:
+  local-remote-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Download original Food-11
+        run: |
+          curl --fail --location --retry 2 'https://www.kaggle.com/api/v1/datasets/download/karakaggle/food11' -o /tmp/food11.zip
+          unzip -tq /tmp/food11.zip
+          unzip -q /tmp/food11.zip -d /tmp/food11
+      - name: Demonstrate local DVC remote and version switching
+        run: |
+          mkdir -p evidence/dvc
+          bash scripts/dvc_demo.sh 2>&1 | tee evidence/dvc/observations.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dvc-local-remote-evidence
+          path: evidence/dvc/
+  commit-bread-fixture:
+    needs: local-remote-demo
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: mlops-labs-2-5
+      - uses: actions/download-artifact@v4
+        with:
+          name: dvc-local-remote-evidence
+          path: /tmp/dvc-evidence
+      - name: Commit actual Food-11 fixture
+        run: |
+          test "$GITHUB_REF" = refs/heads/mlops-labs-2-5
+          mkdir -p tests/fixtures
+          cp /tmp/dvc-evidence/bread.jpg tests/fixtures/bread.jpg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/fixtures/bread.jpg
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Add real Food-11 Bread fixture from verified dataset"
+          git push origin HEAD:refs/heads/mlops-labs-2-5
