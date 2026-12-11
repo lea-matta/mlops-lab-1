@@ -42,11 +42,37 @@ jobs:
             mv "$dir" "data/food11_raw/$split"
           done
           uv run python -m src.food11.data | tee evidence/cloud/preparation.txt
+          set +e
+          uv run python -m src.food11.validate_data data/food11_processed_mini | tee evidence/cloud/data-contract-original.txt
+          original_status=${PIPESTATUS[0]}
+          set -e
+          echo "Original contract exit status: $original_status" | tee -a evidence/cloud/data-contract-original.txt
+          if [ "$original_status" -ne 0 ]; then
+            uv run python -m src.food11.data --deduplicate | tee evidence/cloud/deduplication.txt
+          fi
           uv run python -m src.food11.validate_data data/food11_processed_mini | tee evidence/cloud/data-contract.txt
+          sample=$(find data/food11_processed_mini/training/Bread -type f -print -quit)
+          duplicate=data/food11_processed_mini/evaluation/Bread/lab5-deliberate-duplicate.jpg
+          cp "$sample" "$duplicate"
+          set +e
+          uv run python -m src.food11.validate_data data/food11_processed_mini | tee evidence/cloud/data-contract-deliberate-failure.txt
+          broken_status=${PIPESTATUS[0]}
+          set -e
+          rm "$duplicate"
+          test "$broken_status" -eq 1
+          grep -q 'FAIL no_cross_split_duplicates' evidence/cloud/data-contract-deliberate-failure.txt
+          uv run python -m src.food11.validate_data data/food11_processed_mini | tee evidence/cloud/data-contract-recovered.txt
       - name: Run real experiments and register models
         run: |
           docker compose up -d --build --wait mlflow
           uv run python -m scripts.experiments --epochs 5 --gate | tee evidence/cloud/training.txt
+      - name: Archive actual MLflow registry before destructive persistence tests
+        run: |
+          docker compose exec -T mlflow tar -C /mlflow-data -czf - . > /tmp/mlflow-registry.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mlflow-registry-snapshot
+          path: /tmp/mlflow-registry.tar.gz
       - name: Record Docker and Compose observations
         run: bash scripts/cloud_docker_evidence.sh
       - name: Upload observed evidence and resolved lock

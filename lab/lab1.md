@@ -11,3 +11,5 @@ Existing repository evidence: original six commits, including 951fc50 (raw point
 8. Checkout the raw-only Git commit and run dvc checkout to remove processed directories; return to main and run dvc checkout to restore them when objects are cached. Actual checkout not repeated here.
 
 The committed remote name is origin, but its URL is absent. Restore the original remote configuration before reproducing the original DVC checkout.
+
+Cloud reproduction: Food-11 was downloaded and preprocessing ran successfully in [run 48804229381](https://github.com/lea-matta/mlops-lab-1/actions/runs/48804229381): 9,866 training, 3,430 validation, 3,347 evaluation images; 3,292 mini images before deduplication. Lab 5 detected duplicate content across splits. The optional --deduplicate pass preserves raw and full processed data while producing a leakage-checked mini dataset.

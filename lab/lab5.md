@@ -1,10 +1,10 @@
 # Lab 5 — CI/CD and quality gates
 1. A real model makes unit tests dependent on server availability, credentials, aliases, artifacts and dependencies unrelated to serving logic.
 2. Fake model tests prove decoding, tensor shape, category mapping, softmax and JSON, not actual recognition accuracy.
-3. Cross-split duplicate hashes catch leakage; leakage may inflate measured generalization without visible errors. Synthetic duplicate test covers failure and recovery.
+3. Cross-split duplicate hashes catch leakage; leakage may inflate measured generalization without visible errors. Synthetic duplicate test covers failure and recovery. More importantly, actual cloud run [48804229381](https://github.com/lea-matta/mlops-lab-1/actions/runs/48804229381) downloaded Food-11 and prepared 3,292 mini images (1,100 training, 1,096 validation, 1,096 evaluation). Four checks passed; the cross-split MD5 check failed, correctly blocking training. The opt-in deduplication pass retains held-out images first and refills each mini class from its own original split without moving images across splits. The new run will repeat the contract and deliberate-copy demonstration.
 4. Validate after preparing data and before training/registration, or on a data-accessible runner after DVC pull.
 5. needs: test skips smoke if test fails; without it smoke may execute independently.
-6. Compare actual first and second CI durations and cached dependency sync times; pending run results.
+6. Initial run [48804040259](https://github.com/lea-matta/mlops-lab-1/actions/runs/48804040259) resolved 170 packages in 1.59 s and installed 159 in 0.500 s; corrected run [48804229431](https://github.com/lea-matta/mlops-lab-1/actions/runs/48804229431) resolved 170 in 1.92 s and installed 159 in 0.608 s. Both were cache misses; the corrected run saved the cache and passed Ruff and all 12 tests in 1.38 s. A complete successful cached repeat is still needed for a valid timing comparison.
 7. SHA tags tie images to code commits. latest is mutable: two machines pulling at different times may get different code under the same tag. Digest is strongest immutable reference.
 8. Least privilege: publishing job alone needs package write access; a compromised overprivileged step could alter source or packages.
 9. A failed required check blocks merge after protection is configured. Actual protection and deliberate-failure PR demonstration pending.

@@ -33,3 +33,20 @@ def test_prepare_mini_cap(tmp_path):
     process_dataset(tmp_path)
     assert len(list((tmp_path / "food11_processed/training/Bread").glob("*.jpg"))) == 101
     assert len(list((tmp_path / "food11_processed_mini/training/Bread").glob("*.jpg"))) == 100
+
+
+def test_deduplicate_preserves_full_and_refills_mini(tmp_path):
+    from src.food11.validate_data import validate
+
+    for s, split in enumerate(("training", "validation", "evaluation")):
+        folder = tmp_path / "food11_raw" / split
+        folder.mkdir(parents=True)
+        for c in range(11):
+            # One shared image and one unique per split.
+            Image.new("RGB", (16, 16), (0, c * 20, 20)).save(folder / f"{c}_0.png")
+            Image.new("RGB", (16, 16), (s * 70 + 30, c * 20, 20)).save(
+                folder / f"{c}_1.png")
+    process_dataset(tmp_path, deduplicate=True)
+    assert all(validate(tmp_path / "food11_processed_mini", minimum=1).values())
+    assert (tmp_path / "food11_processed/training/Bread/0_0.png").exists()
+    assert not (tmp_path / "food11_processed_mini/training/Bread/0_0.png").exists()

@@ -15,7 +15,7 @@ Install Python 3.11, uv, Docker and Docker Compose. Run:
 
 Restore the DVC data using your configured remote and credentials, or obtain the instructor-specified public dataset at https://www.kaggle.com/datasets/karakaggle/food11. Place the three raw splits in data/food11_raw/. Never commit secrets or raw dataset files.
 
-    uv run python -m src.food11.data
+    uv run python -m src.food11.data --deduplicate
     uv run python -m src.food11.validate_data data/food11_processed_mini
     docker compose up -d --build --wait mlflow
     uv run python -m scripts.experiments --epochs 5 --gate
@@ -25,4 +25,4 @@ MLflow: http://localhost:5000. Frontend: http://localhost:8501. The inference se
 
 The CI workflow checks source and API health, then publishes a SHA-tagged image on main. The evidence workflow uses a disposable registry and records genuine observed metrics, Docker observations and the resolved lockfile in its run artifacts. It stops before training if the data contract fails. Do not run the destructive persistence demonstration on a registry containing valuable experiments.
 
-See lab/ for numbered answers. Experimental results must be verified before submission. No cloud results are claimed by this commit.
+The optional deduplication step preserves the original and full processed datasets; the clean mini set is validated before training. See lab/ for numbered answers. Experimental results must be verified before submission. No cloud results are claimed by this commit.
