@@ -15,3 +15,5 @@ The committed remote name is origin, but its URL is absent. Restore the original
 Cloud reproduction: Food-11 was downloaded and preprocessing ran successfully in [run 48804229381](https://github.com/lea-matta/mlops-lab-1/actions/runs/48804229381): 9,866 training, 3,430 validation, 3,347 evaluation images; 3,292 mini images before deduplication. Lab 5 detected duplicate content across splits. The optional --deduplicate pass preserves raw and full processed data while producing a leakage-checked mini dataset.
 
 Corrected cloud run 48804880450: clean mini dataset retained 3,292 images; 44 cross-split duplicate candidates were excluded and replaced from their original splits. All five contracts passed. Raw and full processed datasets were preserved.
+
+Supplementary DVC questions 6–8: [cloud run 48807037394](https://github.com/lea-matta/mlops-lab-1/actions/runs/48807037394) demonstrated push, a fresh clone without data, pull (99 files restored), raw-only checkout (33 files, processed directories absent) and processed checkout (99 files restored) with a local remote. See dvc-cloud-demo.md for exact pointer hashes. The original DagsHub remote is still unverified.

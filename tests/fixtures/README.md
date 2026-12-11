@@ -1,1 +1,1 @@
-The mock API test uses a synthetic JPEG unless a genuine Food-11 bread image is supplied. The cloud workflow also tests real images after downloading Food-11.
+bread.jpg is a real Food-11 training image (class ID 0), resized to RGB 128×128 during the isolated DVC demonstration. See GitHub Actions run 48807037394 and commit 1b7a873. The mock-model test verifies API behavior, not actual classifier accuracy.
