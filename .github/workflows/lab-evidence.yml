@@ -3,7 +3,6 @@ on:
   workflow_dispatch:
   push:
     branches: [mlops-labs-2-5]
-    paths: [.github/workflows/lab-evidence.yml]
 defaults:
   run:
     shell: bash

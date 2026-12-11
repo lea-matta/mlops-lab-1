@@ -4,7 +4,7 @@ import numpy as np
 from fastapi.testclient import TestClient
 from PIL import Image
 
-import src.food11.serve as serve
+from src.food11 import serve
 
 
 class FakeModel:

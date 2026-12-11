@@ -1,7 +1,7 @@
-from PIL import Image
 import pytest
+from PIL import Image
 
-from src.food11.data import CLASSES, category_from_filename, resize_image, process_dataset
+from src.food11.data import CLASSES, category_from_filename, process_dataset, resize_image
 
 
 def test_category_from_filename():

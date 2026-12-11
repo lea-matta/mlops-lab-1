@@ -58,9 +58,9 @@ def save_report(report, directory):
                   f"- Initial champion version: {report.get('champion_version', 'not registered')}."]
         same_lr = [r for r in report['runs'] if r['lr'] == .001]
         if len(same_lr) == 2:
-            lines += [f"- At LR 0.001, batch {same_lr[0]['batch_size']} achieved "
+            lines += [(f"- At LR 0.001, batch {same_lr[0]['batch_size']} achieved "
                       f"{same_lr[0]['val_accuracy']:.4%}; batch {same_lr[1]['batch_size']} "
-                      f"achieved {same_lr[1]['val_accuracy']:.4%}."]
+                      f"achieved {same_lr[1]['val_accuracy']:.4%}.")]
     if report.get('gates'):
         lines += ['', '## Lab 5 Question 10 — Observed promotion decisions', '',
                   '| Candidate version | Champion before | Candidate | Champion accuracy | n | 2 SE (points) | Decision |',

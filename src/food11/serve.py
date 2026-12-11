@@ -1,8 +1,9 @@
 """Load the champion once; predict using the training preprocessing."""
+import asyncio
 import io
 import os
-import time
 from contextlib import asynccontextmanager
+from typing import Annotated
 
 import numpy as np
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -28,7 +29,7 @@ async def lifespan(app):
             except Exception:
                 if attempt == 11:
                     raise
-                time.sleep(5)
+                await asyncio.sleep(5)
     yield
     model = None
 
@@ -42,7 +43,7 @@ def health():
 
 
 @app.post("/predict")
-def predict(file: UploadFile = File(...)):
+def predict(file: Annotated[UploadFile, File()]):
     if model is None:
         raise HTTPException(503, "Model not loaded")
     try:
