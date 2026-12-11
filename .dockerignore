@@ -1,0 +1,13 @@
+.git
+.dvc
+.venv
+**/__pycache__
+data
+data_local
+mlruns
+mlartifacts
+mlflow.db*
+.env
+.pytest_cache
+.ruff_cache
+evidence

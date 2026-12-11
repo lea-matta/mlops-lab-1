@@ -1,0 +1,13 @@
+# Lab 1 — Git/DVC and data preparation
+Existing repository evidence: original six commits, including 951fc50 (raw pointer), 552d9ea (processed pointer) and 326822d (original answers document). The existing data.dvc pointer records 990 files, 23,401,399 bytes.
+
+1. uv init creates project metadata, README, Python version marker and starter source depending on project type. uv.lock records resolved dependencies.
+2. .dvc/config holds shared settings; .dvc/.gitignore excludes local settings/cache; .dvcignore controls DVC traversal. Commit shared files, not private settings or cache.
+3. --global writes user-level config; project config is default; --local writes ignored .dvc/config.local; --system is machine-wide. Never commit credentials.
+4. dvc add data adds /data to Git ignore so Git tracks only its pointer.
+5. data.dvc stores path, hash, size and file count; its directory hash refers to DVC content-addressed objects.
+6. GitHub holds source and pointer; DagsHub holds uploaded DVC objects if push succeeded. Remote availability remains unverified.
+7. Fresh clone lacks data; configure/authenticate the remote and run dvc pull.
+8. Checkout the raw-only Git commit and run dvc checkout to remove processed directories; return to main and run dvc checkout to restore them when objects are cached. Actual checkout not repeated here.
+
+The committed remote name is origin, but its URL is absent. Restore the original remote configuration before reproducing the original DVC checkout.

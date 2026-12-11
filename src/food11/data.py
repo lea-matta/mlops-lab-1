@@ -1,134 +1,58 @@
-from pathlib import Path
-from PIL import Image
+"""Prepare Food-11 images in ImageFolder format."""
+import argparse
 import shutil
+from pathlib import Path
+
+from PIL import Image
+
+CLASSES = ["Bread", "Dairy product", "Dessert", "Egg", "Fried food", "Meat",
+           "Noodles-Pasta", "Rice", "Seafood", "Soup", "Vegetable-Fruit"]
+SPLITS = ("training", "evaluation", "validation")
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 
 
-# --------------------------------------------------
-# Configuration
-# --------------------------------------------------
-
-RAW_DIR = Path("data/food11_raw")
-PROCESSED_DIR = Path("data/food11_processed")
-MINI_DIR = Path("data/food11_processed_mini")
-
-IMAGE_SIZE = (128, 128)
-MINI_LIMIT = 100
-
-SPLITS = ["training", "evaluation", "validation"]
-
-CLASS_NAMES = {
-    0: "Bread",
-    1: "Dairy product",
-    2: "Dessert",
-    3: "Egg",
-    4: "Fried food",
-    5: "Meat",
-    6: "Noodles-Pasta",
-    7: "Rice",
-    8: "Seafood",
-    9: "Soup",
-    10: "Vegetable-Fruit",
-}
+def category_from_filename(filename: str) -> str:
+    index = int(Path(filename).stem.split("_")[0])
+    if not 0 <= index < len(CLASSES):
+        raise ValueError(f"Invalid class ID: {index}")
+    return CLASSES[index]
 
 
-# --------------------------------------------------
-# Helper function
-# --------------------------------------------------
-
-def prepare_output_folder(folder: Path) -> None:
-    """
-    Remove an existing processed folder and recreate it.
-    This makes the script safe to run multiple times.
-    """
-    if folder.exists():
-        shutil.rmtree(folder)
-
-    folder.mkdir(parents=True, exist_ok=True)
+def resize_image(img: Image.Image, size: int = 128) -> Image.Image:
+    return img.convert("RGB").resize((size, size), Image.Resampling.LANCZOS)
 
 
-# --------------------------------------------------
-# Main processing
-# --------------------------------------------------
-
-def process_dataset() -> None:
-    prepare_output_folder(PROCESSED_DIR)
-    prepare_output_folder(MINI_DIR)
-
-    total_processed = 0
-    total_mini = 0
-
+def process_dataset(root: Path = Path("data")) -> None:
+    raw = root / "food11_raw"
+    full = root / "food11_processed"
+    mini = root / "food11_processed_mini"
     for split in SPLITS:
-        raw_split = RAW_DIR / split
-
-        # Keep track of how many images were added to the
-        # mini dataset for each category.
-        mini_counts = {class_id: 0 for class_id in CLASS_NAMES}
-
-        for image_path in sorted(raw_split.glob("*.jpg")):
-
-            # Example filename:
-            # 0_123.jpg
-            # ↑
-            # class ID = 0
-            class_id = int(image_path.stem.split("_")[0])
-            class_name = CLASS_NAMES[class_id]
-
-            # Create:
-            # data/food11_processed/training/Bread/
-            processed_class_dir = (
-                PROCESSED_DIR / split / class_name
-            )
-
-            # Create:
-            # data/food11_processed_mini/training/Bread/
-            mini_class_dir = (
-                MINI_DIR / split / class_name
-            )
-
-            processed_class_dir.mkdir(
-                parents=True,
-                exist_ok=True
-            )
-
-            mini_class_dir.mkdir(
-                parents=True,
-                exist_ok=True
-            )
-
-            # Open and resize image
-            with Image.open(image_path) as image:
-                image = image.convert("RGB")
-                image = image.resize(
-                    IMAGE_SIZE,
-                    Image.Resampling.LANCZOS
-                )
-
-                # Save full processed version
-                processed_path = (
-                    processed_class_dir / image_path.name
-                )
-                image.save(processed_path)
-
-                total_processed += 1
-
-                # Save at most 100 images per category
-                # for the mini development dataset
-                if mini_counts[class_id] < MINI_LIMIT:
-                    mini_path = (
-                        mini_class_dir / image_path.name
-                    )
-                    image.save(mini_path)
-
-                    mini_counts[class_id] += 1
-                    total_mini += 1
-
-        print(f"Finished {split}")
-
-    print()
-    print("Data preparation complete.")
-    print(f"Processed images: {total_processed}")
-    print(f"Mini images: {total_mini}")
+        if not (raw / split).is_dir():
+            raise FileNotFoundError(raw / split)
+    for output in (full, mini):
+        if output.exists():
+            shutil.rmtree(output)
+    for split in SPLITS:
+        counts = dict.fromkeys(CLASSES, 0)
+        for category in CLASSES:
+            for output in (full, mini):
+                (output / split / category).mkdir(parents=True, exist_ok=True)
+        for path in sorted((raw / split).iterdir()):
+            if not path.is_file() or path.suffix.lower() not in IMAGE_EXTENSIONS:
+                continue
+            category = category_from_filename(path.name)
+            with Image.open(path) as img:
+                result = resize_image(img)
+                dest = full / split / category / path.name
+                result.save(dest)
+            if counts[category] < 100:
+                shutil.copyfile(dest, mini / split / category / path.name)
+            counts[category] += 1
+        print(f"{split}: {sum(counts.values())} processed, "
+              f"{sum(min(n, 100) for n in counts.values())} mini; {counts}")
 
 
 if __name__ == "__main__":
-    process_dataset()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", type=Path, default=Path("data"))
+    process_dataset(parser.parse_args().root)
