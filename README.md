@@ -8,7 +8,7 @@ The original Lab 1 answers, DVC pointer and history are retained. The existing p
 
 Install Python 3.11, uv, Docker and Docker Compose. Run:
 
-    uv lock
+    uv lock --check
     uv sync --frozen
     uv run pytest -q
     uv run ruff check src tests scripts
@@ -25,4 +25,4 @@ MLflow: http://localhost:5000. Frontend: http://localhost:8501. The inference se
 
 The CI workflow checks source and API health, then publishes a SHA-tagged image on main. The evidence workflow uses a disposable registry and records genuine observed metrics, Docker observations and the resolved lockfile in its run artifacts. It stops before training if the data contract fails. Do not run the destructive persistence demonstration on a registry containing valuable experiments.
 
-The optional deduplication step preserves the original and full processed datasets; the clean mini set is validated before training. See lab/ for numbered answers, including the measured cold/warm CI timing comparison. The archive-verified-lock workflow copies the exact lockfile from successful run 48804880449 into the lab branch. Experimental results must be verified before submission. No cloud results are claimed by this commit.
+The optional deduplication step preserves the original and full processed datasets; the clean mini set is validated before training. See lab/ for numbered answers, including the measured cold/warm CI timing comparison. The exact lockfile from successful run 48804880449 was verified and committed on the lab branch (2a44761). Experimental results must be verified before submission. No cloud results are claimed by this commit.
