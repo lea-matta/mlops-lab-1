@@ -1,0 +1,51 @@
+name: alias-reload-evidence
+on:
+  push:
+    branches: [mlops-labs-2-5]
+    paths: [evidence-tools/registry-run.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MLFLOW_TRACKING_URI: http://127.0.0.1:5000
+      COMPOSE_PROJECT_NAME: food11lab_alias
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Restore registry snapshot from completed training run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(cat evidence-tools/registry-run.txt)
+          mkdir -p evidence
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name mlflow-registry-snapshot --dir /tmp/registry
+          docker compose build mlflow
+          docker volume create food11lab_alias_mlflow-data
+          docker run --rm -i -v food11lab_alias_mlflow-data:/mlflow-data alpine:3.21 tar -xzf - -C /mlflow-data < /tmp/registry/mlflow-registry.tar.gz
+          docker compose up -d --wait mlflow
+          docker compose up -d --build inference frontend
+      - name: Compare actual model outputs before and after restart
+        run: |
+          PYTHONPATH=. uv run python evidence-tools/verify_alias_reload.py | tee evidence/alias-reload.txt
+          docker compose ps | tee evidence/compose-ps.txt
+          curl --retry 20 --retry-delay 3 --retry-all-errors -fsS http://127.0.0.1:8501/_stcore/health | tee evidence/frontend-health.txt
+      - name: Record diagnostics
+        if: always()
+        run: |
+          mkdir -p evidence
+          docker compose logs --no-color > evidence/alias-compose-logs.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-alias-reload
+          path: evidence/
+      - if: always()
+        run: docker compose down -v || true
