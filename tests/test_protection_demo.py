@@ -1,5 +1,7 @@
 """Deliberate failure for the isolated Lab 5 protected-branch experiment."""
 
+from src.food11.data import category_from_filename
+
 
 def test_deliberate_failure():
-    assert 1 == 2, "Intentional Lab 5 failure; this commit must not be merged"
+    assert category_from_filename("0_1.jpg") == "Soup", "Intentional Lab 5 failure"
