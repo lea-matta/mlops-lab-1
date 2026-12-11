@@ -8,7 +8,7 @@
 7. SHA tags tie images to code commits. latest is mutable: two machines pulling at different times may get different code under the same tag. Digest is strongest immutable reference.
 8. Least privilege: publishing job alone needs package write access; a compromised overprivileged step could alter source or packages.
 9. A failed required check blocks merge after protection is configured. The active main ruleset (https://github.com/lea-matta/mlops-lab-1/rules/29289411) requires pull requests and successful test and smoke checks, blocks force pushes/deletion and has no bypass actors. In isolated PR #2 (https://github.com/lea-matta/mlops-lab-1/pull/2), the deliberate assertion expected Soup for a Bread filename. Run 48808103596 passed Ruff, then pytest reported 13 passed and one deliberate failure; smoke and publishing were skipped. GitHub API reported mergeable_state=blocked. The PR was closed without merging, preserving the evidence and main branch. https://github.com/lea-matta/mlops-lab-1/actions/runs/48808103596
-10. SE = sqrt(p(1-p)/n); accept if candidate >= champion + 2SE. With p=.80 and n=1000, 2SE=.025298 (2.53 points), illustrative only. Real candidate metrics, decisions and n are recorded by the evidence workflow.
+10. SE = sqrt(p(1-p)/n); accept if candidate >= champion + 2SE. Measured in [run 48807037259](https://github.com/lea-matta/mlops-lab-1/actions/runs/48807037259): n=1096, champion v1 p=0.753650; 2SE=0.026031 (2.6031 percentage points), threshold=0.779681. Candidate v2 (LR 0.000001, run fe72b51f445c4b6391febe5d463a92c7) scored 0.125000: rejected, challenger. Candidate v3 (LR 0.0001, run 1592fcd5b1724691ac1ab8479350509f) scored 0.756387: rejected, challenger. Its improvement of 0.2737 points is below the threshold. Champion remains v1; the challenger alias is reassigned to v3. The script logs the decision, both accuracies, two-SE and test size as version tags. See [evidence](https://github.com/lea-matta/mlops-lab-1/actions/runs/48807037259/artifacts/16535234808).
 11. Run promotion as a post-training script in the same environment, or use hosted MLflow (e.g. DagsHub) and an authorized runner with protected credentials.
 12. Pipeline:
 
@@ -27,4 +27,4 @@ flowchart TD
   K --> L[Running API loads champion]
 ```
 
-Code version is decided by Git SHA; model version independently by the MLflow alias and promotion gate. Actual Actions runs, package pull, model promotions remain to be verified. Protected-main demonstration is verified above.
+Code version is decided by Git SHA; model version independently by the MLflow alias and promotion gate. Actual Actions and model promotion decisions are verified. GHCR publication and package pull remain to be verified. Protected-main demonstration is verified above.

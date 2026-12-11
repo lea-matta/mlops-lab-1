@@ -28,6 +28,7 @@ jobs:
           mkdir -p evidence
           gh run download "$run" --repo "$GITHUB_REPOSITORY" --name mlflow-registry-snapshot --dir /tmp/registry
           docker compose build mlflow
+          docker build -t food11-mlflow:standalone ./mlflow
           docker volume create food11lab_alias_mlflow-data
           docker run --rm -i -v food11lab_alias_mlflow-data:/mlflow-data alpine:3.21 tar -xzf - -C /mlflow-data < /tmp/registry/mlflow-registry.tar.gz
           docker compose up -d --wait mlflow
@@ -37,6 +38,8 @@ jobs:
           PYTHONPATH=. uv run python evidence-tools/verify_alias_reload.py | tee evidence/alias-reload.txt
           docker compose ps | tee evidence/compose-ps.txt
           curl --retry 20 --retry-delay 3 --retry-all-errors -fsS http://127.0.0.1:8501/_stcore/health | tee evidence/frontend-health.txt
+      - name: Verify standalone storage loss and Compose persistence
+        run: bash evidence-tools/verify_persistence.sh | tee evidence/persistence.txt
       - name: Record diagnostics
         if: always()
         run: |
