@@ -3,6 +3,15 @@ on:
   workflow_dispatch:
   push:
     branches: [mlops-labs-2-5]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'docker-compose.yml'
+      - 'Dockerfile*'
+      - 'frontend/**'
+      - 'mlflow/**'
+      - 'pyproject.toml'
 defaults:
   run:
     shell: bash
